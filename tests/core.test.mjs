@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import * as C from '../wwwroot/core.mjs';
+const s=C.fresh(),b=s.branches[0].id;
+const p=C.productAdd(s,b,{name:'عصير',barcode:'123',unit:'piece',cost:2,price:3,stock:100});
+const c=C.contactAdd(s,b,{name:'زبون',kind:'customer'}),sup=C.contactAdd(s,b,{name:'مورد',kind:'supplier'});
+C.cashAdjust(s,b,{kind:'in',amount:100,note:'افتتاح'});
+C.sell(s,b,[{product:p.id,quantity:60}],100,c.id);assert.equal(p.stock,40);assert.equal(C.balance(s,c.id),80);assert.equal(C.stats(s,b).profit,60);assert.equal(C.stats(s,b).cash,200);
+C.settle(s,b,c.id,30);assert.equal(C.balance(s,c.id),50);assert.equal(C.stats(s,b).cash,230);
+C.expense(s,b,{name:'نقل',amount:10});assert.equal(C.stats(s,b).profit,50);
+C.purchase(s,b,{product:p.id,quantity:20,cost:5,paid:40,contact:sup.id});assert.equal(p.stock,60);assert.equal(p.cost,3);assert.equal(C.balance(s,sup.id),60);assert.equal(C.stats(s,b).cash,180);
+const sale=C.sell(s,b,[{product:p.id,quantity:5}],15);assert.equal(C.stats(s,b).cash,195);C.returnSale(s,b,sale.id);assert.equal(p.stock,60);assert.equal(C.stats(s,b).cash,180);assert.equal(C.stats(s,b).profit,50);
+assert.throws(()=>C.returnSale(s,b,sale.id));assert.throws(()=>C.sell(s,b,[{product:p.id,quantity:61}],183));assert.throws(()=>C.settle(s,b,c.id,51));assert.throws(()=>C.sell(s,b,[{product:p.id,quantity:.5}],1.5));
+const other=C.id();s.branches.push({id:other,name:'فرع آخر'});assert.equal(C.stats(s,other).cash,0);assert.throws(()=>C.sell(s,other,[{product:p.id,quantity:1}],3));assert.equal(C.stats(s,b).inventory,180);
+console.log('Core tests passed: sales, partial debt, settlement, expenses, weighted cost, cash returns, branch isolation and invalid inputs.');

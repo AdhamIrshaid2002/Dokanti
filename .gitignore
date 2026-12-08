@@ -1,0 +1,31 @@
+bin/
+obj/
+.vs/
+*.user
+__pycache__/
+
+App_Data/
+
+# Dokanti private data
+App_Data/
+backup-*/
+backups/
+*.bak
+*.db
+*.sqlite
+
+# Publishing credentials
+*.pubxml
+*.pubxml.user
+*.publishsettings
+
+# Environment and secrets
+.env
+.env.*
+appsettings.Production.json
+appsettings.Development.json
+
+# Build files
+bin/
+obj/
+.vs/
